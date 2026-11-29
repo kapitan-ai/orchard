@@ -3,6 +3,24 @@
 All notable changes to Orchard are documented here. Entries are grouped by the
 date the change landed on `main`.
 
+## 2026-11-29
+
+### Breaking changes
+
+- gRPC unary calls now stop at their configured timeout, as one absolute deadline, after the upgrade to grpc 1.1.0; earlier releases waited up to about twice as long. This halves the effective wait for the Node Agent's `LoadModel` call to the MLX Worker over its Unix socket, which uses gRPC on every Runtime Endpoint transport, and for the Controller's `EnsureModelLoaded` call on the gRPC compatibility path, both 120 seconds by default; the BEAM Controller client already enforced exactly 120 seconds. Short gRPC probe timeouts halve the same way. A cold model load that used to succeed after its configured timeout now fails as `load_timeout` and counts toward the placement breaker. **Required action:** if cold model loads on your hardware take longer than 120 seconds, raise `ORCHARD_WORKER_LOAD_TIMEOUT_MS` on Nodes and `ORCHARD_MODEL_LOAD_TIMEOUT_MS` on the Controller. ([#596](https://github.com/kapitan-ai/orchard/pull/596))
+
+### Features
+
+_None this week._
+
+### Bug fixes
+
+_None this week._
+
+### Improvements
+
+- The gRPC stack now uses grpc, grpc_core, and grpc_server 1.1.0 with Gun 2.7.0 and Cowlib 2.21.0, fixing published advisories for unbounded streaming request bodies, Erlpack terms decompressed before size checks, truncated streaming messages that spin a scheduler, refused calls that drain the connection window, and skipped transcoding path bindings; Orchard defines no client- or bidirectional-streaming RPCs and uses no transcoding. On the gRPC compatibility path, connection-level transport errors and calls on a dead connection now arrive as `UNAVAILABLE`, which the Controller classifies as `node_unavailable` instead of an internal RPC error; before a Request is accepted, that failure is retryable once on another Node and counts toward the Node breaker. The Node Agent still reports a Worker whose stream drops mid-generation as unavailable rather than as a runtime stream error. gRPC server streams now pause for a client that stops reading once about 8.5 MiB of replies are buffered, and the client reads at most 1 MiB ahead. Plug 1.20.4 fixes multipart length accounting, which Orchard's JSON and form parsers do not reach. Cowboy, Cowlib, db_connection, Phoenix, Phoenix LiveView, and idna advisories remain open. ([#595](https://github.com/kapitan-ai/orchard/pull/595), [#596](https://github.com/kapitan-ai/orchard/pull/596), [#597](https://github.com/kapitan-ai/orchard/pull/597))
+
 ## 2026-11-15
 
 ### Breaking changes
