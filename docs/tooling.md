@@ -64,7 +64,7 @@ The pinned toolchain currently covers:
 | npm | `11.19.1` | Package manager for root tool and asset pins |
 | OpenSpec | `@fission-ai/openspec@1.13.2` | OpenSpec change/spec validation |
 | esbuild | `0.28.2` | Phoenix JavaScript asset bundling CLI |
-| Tailwind CSS | `4.3.3` | Phoenix CSS asset build CLI |
+| Tailwind CSS | `4.3.5` | Phoenix CSS asset build CLI |
 | OSV-Scanner | `2.7.0` | Dependency vulnerability checks (`make osv`, `make osv-diff`) |
 | zizmor | `1.30.1` | GitHub Actions workflow static analysis (`make zizmor`) |
 
