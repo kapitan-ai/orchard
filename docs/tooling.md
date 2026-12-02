@@ -56,8 +56,8 @@ The pinned toolchain currently covers:
 
 | Tool | Pin | Purpose |
 |------|-----|---------|
-| Erlang/OTP | `29.1.1` | BEAM runtime, compiler, Dialyzer PLTs, releases |
-| Elixir | `1.20.4-otp-29` | Mix, umbrella compilation, tests, releases |
+| Erlang/OTP | `29.1.3` | BEAM runtime, compiler, Dialyzer PLTs, releases |
+| Elixir | `1.20.5-otp-29` | Mix, umbrella compilation, tests, releases |
 | Python | `3.14.10` | Native tokenizer, MLX worker and proto tooling |
 | uv | `0.11.23` | Python package sync, virtualenvs, native tests |
 | Node.js | `24.22.1` | Repository-local OpenSpec and Phoenix asset CLI runtime |
