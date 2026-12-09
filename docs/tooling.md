@@ -416,6 +416,10 @@ dependencies are the pinned OpenSpec CLI plus pinned `esbuild`, `tailwindcss`,
 The root `.npmrc` sets `save-exact=true`; keep Node tool dependencies exact and
 commit the resulting `package-lock.json` changes.
 
+`package.json` `overrides` pins `cross-spawn` to 7.1.2 because every OpenSpec
+CLI release before 2.3.0 pins the vulnerable `cross-spawn` 7.0.6 exactly.
+Remove the override once the pinned OpenSpec CLI requires 7.1.2 or later.
+
 Phoenix asset builds still run through the Mix `esbuild` and `tailwind`
 wrappers, but those wrappers point at the npm-managed binaries under
 `node_modules/.bin` to avoid first-run binary downloads from inside
