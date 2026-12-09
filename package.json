@@ -21,5 +21,8 @@
     "esbuild": "0.28.2",
     "tailwindcss": "4.3.3",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2"
   }
 }
