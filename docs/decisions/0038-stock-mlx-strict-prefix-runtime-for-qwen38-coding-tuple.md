@@ -7,6 +7,9 @@ The acceptance binds to the reviewed revision of this record that merges through
 
 Amended 2026-11-13: the frozen TensorFold bridge is retired in pull request #590; benchmark evidence remains and lessons are tracked privately.
 
+Amended 2026-12-11: pull request #607 moves the mlx-lm pin from 0.31.3 at `ab1806e8` to 0.32.2 at `93e6d4a6`.
+The capture seam, cache layouts and `BatchGenerator` surface were checked again, and the tuple's native evidence is rerun on the new pin in that pull request before it merges.
+
 This record chooses the candidate runtime for one exact tuple.
 It is not a qualification record, a support claim or a production activation under `SPEC.md` §1.4 and §7.2.9.
 The following remain separately approved work:
@@ -36,7 +39,7 @@ Two candidates could reuse checkpoints across turns for this model:
 ### Evidence
 
 The native comparison is published in the [native results comment on pull request #512](https://github.com/kapitan-ai/orchard/pull/512#issuecomment-6111251421).
-It ran both candidates on the same M3 Ultra host and tuple, with prefill step 2048, stream mode with one slot, and strict-prefix reuse at 2 slots of 9 GiB.
+It ran both candidates on the same M3 Ultra host and tuple, on mlx-lm 0.31.3 at `ab1806e8`, with prefill step 2048, stream mode with one slot, and strict-prefix reuse at 2 slots of 9 GiB.
 It is decision evidence, not qualification.
 
 - **Output.** With greedy decoding, all 8 responses from stock with reuse matched stock without reuse on the content and reasoning SHA-256, the delta count and the finish reason.

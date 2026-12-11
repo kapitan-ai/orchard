@@ -52,7 +52,8 @@ def _host_state(prompt_cache: list[Any]) -> list[Any]:
     import numpy as np
 
     linear, full = prompt_cache
-    keys, values = full.state
+    # mlx-lm 0.32.2 ``state`` is the whole buffer plus offset; compare the valid slice.
+    keys, values = full.keys_and_values()
     return [
         np.array(linear[0]),
         np.array(linear[1]),
@@ -82,8 +83,8 @@ def _store() -> StrictPrefixCheckpointStore:
             model_version="v1",
             artifact_sha256=None,
             mlx_version=str(mx.__version__),
-            mlx_lm_version="0.31.3",
-            mlx_lm_commit="ab1806e8f5d6aa035973af194a1b9198ab4754dc",
+            mlx_lm_version="0.32.2",
+            mlx_lm_commit="93e6d4a6447b3080861985947f0820e76fcb957d",
             prefill_step_size=4,
             layer_types=("ArraysCache", "KVCache"),
         ),

@@ -566,7 +566,7 @@ class BatchGeneratorRuntime:
 
         self._reset_requested: str | None = None
         try:
-            # mlx-lm 0.31.3 BatchGenerator owns the process wired-limit while it is
+            # mlx-lm 0.32.2 BatchGenerator owns the process wired-limit while it is
             # alive and restores it on close(); the shared batch runtime must not
             # enter Orchard's request-scoped wired-limit shim around the same path.
             self._batch_generator = self._build_batch_generator(session)

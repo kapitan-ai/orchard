@@ -581,7 +581,7 @@ def _strict_prefix_store(stats: Any = None, stats_error: Exception | None = None
             model_version="v",
             artifact_sha256="0" * 64,
             mlx_version="0.31.2",
-            mlx_lm_version="0.31.3",
+            mlx_lm_version="0.32.2",
             mlx_lm_commit="0" * 40,
             prefill_step_size=2048,
             layer_types=("KVCache",),

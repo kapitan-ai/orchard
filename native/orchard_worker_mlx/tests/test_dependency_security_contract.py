@@ -8,7 +8,7 @@ from pathlib import Path
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 _PYPROJECT = _PACKAGE_ROOT / "pyproject.toml"
 _LOCKFILE = _PACKAGE_ROOT / "uv.lock"
-_MLX_LM_COMMIT = "ab1806e8f5d6aa035973af194a1b9198ab4754dc"
+_MLX_LM_COMMIT = "93e6d4a6447b3080861985947f0820e76fcb957d"
 _MLX_LM_GIT = "https://github.com/ml-explore/mlx-lm.git"
 
 
@@ -25,7 +25,7 @@ def test_mlx_extra_uses_the_approved_source_and_transformers_version() -> None:
 
     assert project["project"]["optional-dependencies"]["mlx"] == [
         "mlx>=0.31.2",
-        "mlx-lm==0.31.3",
+        "mlx-lm==0.32.2",
         "transformers==5.14.1",
         "numpy>=1.26.0",
     ]
@@ -42,7 +42,7 @@ def test_lock_resolves_the_approved_mlx_lm_commit() -> None:
 
     assert len(packages) == 1
     package = packages[0]
-    assert package["version"] == "0.31.3"
+    assert package["version"] == "0.32.2"
     source = package["source"]
     assert "registry" not in source
     assert source["git"].startswith(f"{_MLX_LM_GIT}?rev={_MLX_LM_COMMIT}")

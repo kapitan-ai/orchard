@@ -288,6 +288,8 @@ def _normalize_parsed_tool_call(ctx: ToolCallingContext, parsed_call: Any) -> tu
         raise BackendError(
             "tool_call_parse_failed", "provider tool arguments must be a JSON object", False
         )
+    if ctx.parser_type == "qwen3_coder":
+        _check_qwen3_coder_arguments(ctx.tools, name, arguments)
     try:
         encoded = json.dumps(arguments, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     except TypeError, ValueError:
@@ -295,6 +297,60 @@ def _normalize_parsed_tool_call(ctx: ToolCallingContext, parsed_call: Any) -> tu
             "tool_call_parse_failed", "provider tool arguments are not valid JSON", False
         ) from None
     return name, encoded
+
+
+# Integers beyond this magnitude may have been rounded by the parser's float step.
+_MAX_EXACT_FLOAT_INT = 2**53 - 1
+_QWEN3_CODER_INT_PREFIXES = ("int", "uint", "long", "short", "unsigned")
+_QWEN3_CODER_NUMBER_PREFIXES = ("num", "float")
+
+
+def _qwen3_coder_properties(tools: list[dict[str, Any]], name: str) -> dict[str, Any]:
+    for tool in tools:
+        function = tool.get("function") if isinstance(tool, dict) else None
+        if isinstance(function, dict) and function.get("name") == name:
+            parameters = function.get("parameters")
+            properties = parameters.get("properties") if isinstance(parameters, dict) else None
+            return properties if isinstance(properties, dict) else {}
+    return {}
+
+
+def _check_qwen3_coder_arguments(
+    tools: list[dict[str, Any]], name: str, arguments: dict[str, Any]
+) -> None:
+    """Refuse qwen3_coder conversions that are lossy or fell back to raw text.
+
+    The pinned parser converts integer text through ``float`` and returns the
+    raw text when an array or object value does not decode.  Both would publish
+    a value the model did not emit, so the call fails instead.  Type names are
+    classified the way the pinned parser classifies them.
+    """
+    properties = _qwen3_coder_properties(tools, name)
+    for key, value in arguments.items():
+        schema = properties.get(key)
+        if value is None or not isinstance(schema, dict) or "type" not in schema:
+            continue
+        param_type = str(schema["type"]).strip().lower()
+        if param_type.startswith(_QWEN3_CODER_INT_PREFIXES + _QWEN3_CODER_NUMBER_PREFIXES):
+            if isinstance(value, int) and abs(value) > _MAX_EXACT_FLOAT_INT:
+                raise BackendError(
+                    "tool_call_parse_failed",
+                    "provider integer argument exceeds the exactly representable range",
+                    False,
+                )
+            continue
+        if param_type == "object" or param_type.startswith("dict"):
+            expected: type = dict
+        elif param_type in {"array", "arr"} or param_type.startswith("list"):
+            expected = list
+        else:
+            continue
+        if not isinstance(value, expected):
+            raise BackendError(
+                "tool_call_parse_failed",
+                f"provider tool argument is not a JSON {expected.__name__}",
+                False,
+            )
 
 
 def _normalize_tool_choice(

@@ -359,8 +359,8 @@ wheels = [
 
 [[package]]
 name = "mlx-lm"
-version = "0.31.3"
-source = { git = "https://github.com/ml-explore/mlx-lm.git?rev=ab1806e8f5d6aa035973af194a1b9198ab4754dc#ab1806e8f5d6aa035973af194a1b9198ab4754dc" }
+version = "0.32.2"
+source = { git = "https://github.com/ml-explore/mlx-lm.git?rev=93e6d4a6447b3080861985947f0820e76fcb957d#93e6d4a6447b3080861985947f0820e76fcb957d" }
 dependencies = [
     { name = "jinja2" },
     { name = "mlx", marker = "sys_platform == 'darwin'" },
@@ -438,7 +438,7 @@ dev = [
 requires-dist = [
     { name = "grpcio", specifier = ">=1.81.1" },
     { name = "mlx", marker = "extra == 'mlx'", specifier = ">=0.31.2" },
-    { name = "mlx-lm", marker = "extra == 'mlx'", git = "https://github.com/ml-explore/mlx-lm.git?rev=ab1806e8f5d6aa035973af194a1b9198ab4754dc" },
+    { name = "mlx-lm", marker = "extra == 'mlx'", git = "https://github.com/ml-explore/mlx-lm.git?rev=93e6d4a6447b3080861985947f0820e76fcb957d" },
     { name = "numpy", marker = "extra == 'mlx'", specifier = ">=1.26.0" },
     { name = "protobuf", specifier = ">=6.33.5" },
     { name = "transformers", marker = "extra == 'mlx'", specifier = "==5.14.1" },

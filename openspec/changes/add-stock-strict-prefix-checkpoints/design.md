@@ -1,6 +1,6 @@
 ## Context
 
-The stock Worker uses mlx-lm 0.31.3 at a pinned commit. Its `generate_step` prefills a prompt in chunks of `prefill_step_size` tokens. After each chunk it evaluates the cache state and calls `prompt_progress_callback(processed, total)` with `processed < total`. After the last prompt token, the decode loop feeds the first sampled token through a lookahead step, and only then calls `prompt_progress_callback(total, total)`.
+The stock Worker uses mlx-lm 0.32.2 at a pinned commit. Its `generate_step` prefills a prompt in chunks of `prefill_step_size` tokens. After each chunk it evaluates the cache state and calls `prompt_progress_callback(processed, total)` with `processed < total`. After the last prompt token, the decode loop feeds the first sampled token through a lookahead step, and only then calls `prompt_progress_callback(total, total)`.
 
 The existing `kv` and `trie` caches restore a cache and trim it back to the request's matching prefix. A hybrid cache cannot be trimmed, because its recurrent state has no per-token history. The loader therefore builds no prefix cache for such a model.
 
@@ -47,7 +47,7 @@ The Worker reads the setting from its environment, so no Controller or Node Agen
 
 - the backend is `mlx`, in stream mode, with prefix-cache mode `disabled`;
 - memory-budget mode is `disabled` or `observe`, because retained checkpoints sit outside the working-set target;
-- mlx-lm is 0.31.3, installed from the pinned commit;
+- mlx-lm is 0.32.2, installed from the pinned commit;
 - the model cache uses only `KVCache` and `ArraysCache` layers;
 - the budget holds every slot, and fits the estimated headroom when the Worker knows it.
 

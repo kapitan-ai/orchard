@@ -1390,7 +1390,7 @@ never changes a setting to make an entry valid:
 
 When it loads the model, the Worker also refuses:
 
-- mlx-lm other than 0.31.3 at the commit pinned in
+- mlx-lm other than 0.32.2 at the commit pinned in
   `native/orchard_worker_mlx/pyproject.toml` (`strict_prefix_runtime_unsupported`);
 - a model cache with layers other than `KVCache` and `ArraysCache`, or a reply
   marker that tokenizes to nothing (`strict_prefix_model_unsupported`);
