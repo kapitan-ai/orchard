@@ -58,6 +58,82 @@ def test_pinned_mlx_lm_parser_arguments_cross_worker_boundary(parser_name, body,
     assert json.loads(events[0]["delta"]["function"]["arguments_delta"]) == arguments
 
 
+def _consume_pinned_qwen3_coder(
+    parameter_type: str, value: str
+) -> tuple[list[dict], ToolCallingContext]:
+    parser = pytest.importorskip("mlx_lm.tool_parsers.qwen3_coder")
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "read",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"value": {"type": parameter_type}},
+                },
+            },
+        }
+    ]
+    context = ToolCallingContext(
+        tools=tools,
+        parser_type="qwen3_coder",
+        tool_choice="auto",
+        tool_call_start=parser.tool_call_start,
+        tool_call_end=parser.tool_call_end,
+        tool_parser=parser.parse_tool_call,
+    )
+    body = f"<function=read>\n<parameter=value>\n{value}\n</parameter>\n</function>"
+    text = parser.tool_call_start + body + parser.tool_call_end
+    return consume_response(context, SimpleNamespace(text=text)), context
+
+
+@pytest.mark.parametrize(
+    ("parameter_type", "value", "arguments_delta"),
+    [
+        ("integer", "42", '{"value":42}'),
+        ("integer", "9007199254740991", '{"value":9007199254740991}'),
+        ("integer", "-9007199254740991", '{"value":-9007199254740991}'),
+        ("array", '["blue"]', '{"value":["blue"]}'),
+        ("object", '{"a": 1}', '{"value":{"a":1}}'),
+        ("array", "null", '{"value":null}'),
+    ],
+)
+def test_pinned_qwen3_coder_publishes_exact_typed_arguments(
+    parameter_type: str, value: str, arguments_delta: str
+) -> None:
+    events, context = _consume_pinned_qwen3_coder(parameter_type, value)
+
+    assert finalize(context) is None
+    assert len(events) == 1
+    assert events[0]["delta"]["function"]["arguments_delta"] == arguments_delta
+
+
+@pytest.mark.parametrize(
+    ("parameter_type", "value"),
+    [
+        # The pinned parser converts integer text through float, so these would round.
+        ("integer", "9007199254740993"),
+        ("integer", "-9007199254740993"),
+        ("number", "9007199254740993"),
+        # The pinned parser falls back to raw text when a container does not decode.
+        ("array", "blue"),
+        ("array", '{"a": 1}'),
+        ("object", "{unfinished"),
+        ("object", "[1, 2]"),
+    ],
+)
+def test_pinned_qwen3_coder_refuses_lossy_or_undecoded_arguments(
+    parameter_type: str, value: str
+) -> None:
+    events, context = _consume_pinned_qwen3_coder(parameter_type, value)
+
+    assert events == []
+    error = finalize(context)
+    assert error is not None
+    assert error.code == "tool_call_parse_failed"
+    assert context.take_pending_events() == []
+
+
 def _pinned_json_tools_context() -> tuple[ToolCallingContext, object]:
     parser = pytest.importorskip("mlx_lm.tool_parsers.json_tools")
     tools = [
