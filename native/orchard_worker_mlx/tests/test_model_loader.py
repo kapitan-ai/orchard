@@ -2308,6 +2308,39 @@ class TestDefaultMlxDepsSamplerWiring:
         assert model_calls == [(weights, {"lazy": True, "strict": False})]
         assert tokenizer_calls == [bundle]
 
+    @pytest.mark.parametrize("error", [ValueError("refused"), TypeError("refused")])
+    def test_default_mlx_deps_tokenizer_refusal_is_not_retried_without_distrust(
+        self,
+        monkeypatch,
+        error: Exception,
+    ):
+        """A loader that accepts the distrust setting and then fails is never retried bare."""
+        import orchard_worker_mlx.model_loader as ml
+
+        tokenizer_calls: list[dict[str, Any]] = []
+
+        def refusing_load_tokenizer(tokenizer_dir, tokenizer_config_extra=None):
+            tokenizer_calls.append({"extra": tokenizer_config_extra})
+            raise error
+
+        def _fake_import_required():
+            return (
+                types.SimpleNamespace(eval=lambda t: None, clear_cache=lambda: None),
+                MagicMock(name="stream_generate"),
+                MagicMock(name="load_model"),
+                refusing_load_tokenizer,
+            )
+
+        monkeypatch.setattr(ml, "_import_required_mlx_runtime_modules", _fake_import_required)
+        monkeypatch.setitem(sys.modules, "mlx_lm", types.SimpleNamespace())
+        monkeypatch.delitem(sys.modules, "mlx_lm.sample_utils", raising=False)
+
+        deps = _default_mlx_deps()
+        with pytest.raises(type(error), match="refused"):
+            deps.load_tokenizer("/bundle/tokenizer.json")
+
+        assert tokenizer_calls == [{"extra": {"trust_remote_code": False}}]
+
     def test_default_mlx_deps_rejects_model_file_config_before_upstream_load_model(
         self,
         monkeypatch,

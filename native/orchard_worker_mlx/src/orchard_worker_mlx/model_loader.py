@@ -693,15 +693,19 @@ def _default_mlx_deps() -> MLXDeps:
         tokenizer_dir = Path(tokenizer_path).parent
         try:
             params = inspect.signature(mlx_lm_load_tokenizer).parameters
-            if "tokenizer_config_extra" in params or any(
+            accepts_extra = "tokenizer_config_extra" in params or any(
                 p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
-            ):
-                return mlx_lm_load_tokenizer(
-                    tokenizer_dir,
-                    tokenizer_config_extra={"trust_remote_code": False},
-                )
+            )
         except TypeError, ValueError:
-            pass
+            accepts_extra = False
+
+        # Only the signature check may fall back. A loader that accepts the
+        # setting and then fails must not be retried without it.
+        if accepts_extra:
+            return mlx_lm_load_tokenizer(
+                tokenizer_dir,
+                tokenizer_config_extra={"trust_remote_code": False},
+            )
         return mlx_lm_load_tokenizer(tokenizer_dir)
 
     def _runtime_versions() -> Mapping[str, str]:
