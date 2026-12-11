@@ -140,8 +140,8 @@ The `mlx` extra pins MLX-LM `v0.32.2` at its tag commit `93e6d4a6447b30808619859
 The full Git revision and committed uv lock remain the runtime provenance authority.
 The remote-code review covered the 138 commits from the previous pin `ab1806e8` (reporting `0.31.3`) to this tag.
 MLX-LM `0.32.2` requires MLX `>=0.32.2` on macOS and Transformers `>=5.7.0`; the lock already resolves MLX `0.32.2`.
-Transformers is pinned to `5.14.1`. The audited MLX-LM revision keeps the tokenizer-registration fix for the import failure introduced by Transformers 5.13 (issues #57 and #98).
-Its minimum Safetensors requirement raises that lock entry to `0.8.0`; the other locked dependency versions remain unchanged.
+Transformers stays pinned to `5.14.1`. The audited MLX-LM revision keeps the tokenizer-registration fix for the import failure introduced by Transformers 5.13 (issues #57 and #98).
+Moving the pin changed only the MLX-LM entry in the uv lock: every other locked version, including Safetensors `0.8.0`, and all 344 wheel and sdist hashes are unchanged.
 This pin permits review of the native Bonsai dependency path; it does not add an mlx-vlm adapter or qualify a Bonsai artifact, coding workflow, cancellation, or safe resource reuse.
 Dependency-refresh validation must install the exact locked `mlx` extra and exercise the import and remote-code guards described in `docs/tooling.md`; dev-only tests skip those guards.
 
@@ -153,6 +153,8 @@ These controls reduce dynamic-code exposure but do not make model execution a se
 
 Residual: signature negotiation drops a distrust keyword argument rather than replacing it with another control.
 Model loading fails closed when signature inspection itself raises, but tokenizer loading falls through to the upstream default in that case, and a loader that no longer accepts the keyword argument silently loses Orchard's explicit setting on both paths.
+Only signature inspection can fall back: when the resolved tokenizer loader accepts `tokenizer_config_extra`, any error from the call itself propagates and is never retried without the distrust setting, because Transformers may prompt when trust is unspecified.
+`test_default_mlx_deps_tokenizer_refusal_is_not_retried_without_distrust` pins that.
 `test_default_mlx_deps_narrow_signature_loaders_stay_local_and_strip_trust` pins that fallback, asserting that a caller-supplied `trust_remote_code=True` is never forwarded and that stripped loaders still receive local bundle filesystem paths — the caller-supplied weights directory as given and the bundle directory holding the tokenizer assets — rather than a rewritten repo id or remote reference.
 Bundle-relative path verification is a separate control asserted through `load_session` and its `bundle_path_escape` tests.
 At `v0.32.2` both distrust keyword arguments are still accepted by name, so negotiation passes them, and `model_file` is still the only custom-code path in `load_model`.
@@ -167,6 +169,7 @@ Orchard does not reach that path today; issue #116 sharded loading must pass an 
 The worker buffers each complete model-native tool block, delegates interpretation to the pinned MLX-LM parser, and emits only validated function names and JSON argument objects.
 Raw model wrappers never become public arguments.
 Cancellation, incomplete framing, invalid parser results, and unrequested names cannot publish the affected block.
+The pinned `qwen3_coder` parser converts integer text through `float` and returns raw text when an array or object value does not decode, so the worker refuses that block with `tool_call_parse_failed` when a declared integer or number argument is beyond ±(2^53 − 1), or a declared array or object argument is not a JSON array or object.
 
 Qualify each exact model/runtime/client combination before declaring tool support:
 

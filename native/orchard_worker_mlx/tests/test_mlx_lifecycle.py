@@ -226,7 +226,8 @@ def _qualify(bundle: Path) -> None:
                 "processor_type": type(processors[i]).__name__
                 if i < len(processors)
                 else "missing",
-                "processors_empty": i < len(processors) and processors[i] == [],
+                # mlx-lm 0.32.2 stores an empty row as (), so compare lengths.
+                "processors_empty": i < len(processors) and len(processors[i]) == 0,
                 "registered_processors_empty": rows[uid][1] == [],
             }
             for i, uid in enumerate(uids)
