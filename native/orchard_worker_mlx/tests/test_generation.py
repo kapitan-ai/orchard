@@ -7736,7 +7736,7 @@ def _chunked_prefill_stream(
     cancel_after_chunk: int | None = None,
     cancel_before_final: bool = False,
 ) -> Callable[..., Any]:
-    """Mirror mlx-lm 0.31.3 ``generate_step``: chunk callbacks, then the final one."""
+    """Mirror mlx-lm 0.32.2 ``generate_step``: chunk callbacks, then the final one."""
 
     def stream(model: Any, tokenizer: Any, prompt_ids: list[int], **kwargs: Any) -> Any:
         callback = kwargs["prompt_progress_callback"]

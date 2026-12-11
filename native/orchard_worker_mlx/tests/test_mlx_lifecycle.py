@@ -17,7 +17,7 @@ import pytest
 
 _BUNDLE_ENV = "ORCHARD_MLX_LIFECYCLE_BUNDLE"
 _BUNDLE_SHA256 = "d30ebd70f4a436c152939ec8f4c798c8a2096fb210445781833e4bf4e60f5dd4"
-_MLX_LM_REVISION = "ab1806e8f5d6aa035973af194a1b9198ab4754dc"
+_MLX_LM_REVISION = "93e6d4a6447b3080861985947f0820e76fcb957d"
 
 
 @pytest.mark.skipif(not os.environ.get(_BUNDLE_ENV), reason=f"Set {_BUNDLE_ENV} to opt in")

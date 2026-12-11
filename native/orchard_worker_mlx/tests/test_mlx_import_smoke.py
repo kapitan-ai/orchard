@@ -26,7 +26,7 @@ import pytest
 from orchard_worker_mlx.model_loader import ModelLoaderError, _default_mlx_deps
 
 _MLX_STACK = ("mlx", "mlx_lm", "transformers", "tokenizers")
-_MLX_LM_COMMIT = "ab1806e8f5d6aa035973af194a1b9198ab4754dc"
+_MLX_LM_COMMIT = "93e6d4a6447b3080861985947f0820e76fcb957d"
 _missing = [name for name in _MLX_STACK if importlib.util.find_spec(name) is None]
 
 pytestmark = pytest.mark.skipif(

@@ -16,15 +16,15 @@ dependencies = [
 [project.optional-dependencies]
 mlx = [
   "mlx>=0.31.2",
-  "mlx-lm==0.31.3",
-  # Issue #98 pins the audited 15-commit / 35-file delta from v0.31.3.
-  # This revision includes the tokenizer-registration fix required since Transformers 5.13.
+  "mlx-lm==0.32.2",
+  # Pins the audited v0.32.2 release tag commit.
+  # It keeps the tokenizer-registration fix required since Transformers 5.13.
   "transformers==5.14.1",
   "numpy>=1.26.0",
 ]
 
 [tool.uv.sources]
-mlx-lm = { git = "https://github.com/ml-explore/mlx-lm.git", rev = "ab1806e8f5d6aa035973af194a1b9198ab4754dc" }
+mlx-lm = { git = "https://github.com/ml-explore/mlx-lm.git", rev = "93e6d4a6447b3080861985947f0820e76fcb957d" }
 
 [project.scripts]
 orchard-worker-mlx = "orchard_worker_mlx.cli:main"

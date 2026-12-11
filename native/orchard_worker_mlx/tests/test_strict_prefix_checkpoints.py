@@ -1,6 +1,6 @@
 """Model-free tests for strict-prefix checkpoint reuse on hybrid prompt caches.
 
-The fakes mirror the mlx-lm 0.31.3 shapes that matter here: ``KVCache``
+The fakes mirror the mlx-lm 0.32.2 shapes that matter here: ``KVCache``
 appends keys per token, and ``ArraysCache`` keeps a short convolution history
 plus a recurrent state that folds in every token.  Both mutate in place, so a
 shallow copy would leak later mutation into a retained checkpoint.
@@ -82,8 +82,9 @@ class KVCache:
         return 16 * len(self.keys.values)
 
     @property
-    def state(self) -> tuple[_Array, _Array]:
-        return (self.keys, self.values)
+    def state(self) -> tuple[_Array, _Array, int]:
+        # mlx-lm 0.32.2 includes the offset as a plain int leaf.
+        return (self.keys, self.values, len(self.keys.values))
 
 
 class ArraysCache:
@@ -104,8 +105,9 @@ class ArraysCache:
         return 64
 
     @property
-    def state(self) -> list[_Array]:
-        return self.cache
+    def state(self) -> tuple[list[_Array], None, None]:
+        # mlx-lm 0.32.2 adds left padding and lengths, which are None outside batches.
+        return (self.cache, None, None)
 
 
 def _make_hybrid_cache(_model: Any = None) -> list[Any]:
@@ -135,7 +137,7 @@ class _Response:
 
 
 class _FaithfulStream:
-    """Mirror of mlx-lm 0.31.3 ``generate_step`` prefill and lookahead order."""
+    """Mirror of mlx-lm 0.32.2 ``generate_step`` prefill and lookahead order."""
 
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
@@ -186,8 +188,8 @@ def _identity(step: int = STEP) -> CheckpointIdentity:
         model_version="v1",
         artifact_sha256=None,
         mlx_version="0.31.2",
-        mlx_lm_version="0.31.3",
-        mlx_lm_commit="ab1806e8f5d6aa035973af194a1b9198ab4754dc",
+        mlx_lm_version="0.32.2",
+        mlx_lm_commit="93e6d4a6447b3080861985947f0820e76fcb957d",
         prefill_step_size=step,
         layer_types=("ArraysCache", "ArraysCache", "ArraysCache", "KVCache"),
     )
@@ -544,7 +546,8 @@ def test_materialize_receives_every_state_array_of_the_copy() -> None:
 
     [arrays] = seen
     assert arrays == snapshot_arrays(source)
-    assert all(not any(a is b for b in snapshot_arrays(source)) for a in arrays)
+    source_arrays = [b for b in snapshot_arrays(source) if isinstance(b, _Array)]
+    assert all(not any(a is b for b in source_arrays) for a in arrays if isinstance(a, _Array))
 
 
 def test_oversize_snapshot_is_skipped_without_a_reservation() -> None:

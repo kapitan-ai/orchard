@@ -7,7 +7,7 @@ state), cannot be trimmed, so the loader turns those caches off for it.  This
 module reuses a checkpoint only when its token key is a strictly shorter,
 exact prefix of the request.  No cache state is ever truncated.
 
-Capture point (held pin mlx-lm 0.31.3, ``generate_step``):
+Capture point (held pin mlx-lm 0.32.2, ``generate_step``):
     Each prefill chunk runs ``mx.eval([c.state for c in prompt_cache])`` and
     then calls ``prompt_progress_callback(processed, total)`` with
     ``processed < total``.  That intermediate callback is the only capture
@@ -50,8 +50,8 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-SUPPORTED_MLX_LM_VERSION = "0.31.3"
-SUPPORTED_MLX_LM_COMMIT = "ab1806e8f5d6aa035973af194a1b9198ab4754dc"
+SUPPORTED_MLX_LM_VERSION = "0.32.2"
+SUPPORTED_MLX_LM_COMMIT = "93e6d4a6447b3080861985947f0820e76fcb957d"
 SUPPORTED_LAYER_TYPES = frozenset({"KVCache", "ArraysCache"})
 DEFAULT_REPLY_MARKER = "<|im_start|>assistant"
 # The prefix-cache mode that selects strict-prefix checkpoints.
@@ -191,7 +191,7 @@ def measure_snapshot_bytes(prompt_cache: Any) -> int:
     """Return the bytes a deep copy of *prompt_cache* would hold.
 
     Reads each layer's ``nbytes`` from array metadata without copying.  For
-    mlx-lm 0.31.3 ``KVCache`` this is the full key and value buffers, and for
+    mlx-lm 0.32.2 ``KVCache`` this is the full key and value buffers, and for
     ``ArraysCache`` the convolution and recurrent state arrays.
     """
     total = 0

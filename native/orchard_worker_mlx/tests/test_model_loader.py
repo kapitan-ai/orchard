@@ -2172,7 +2172,7 @@ class TestDefaultMlxDepsSamplerWiring:
         # Inject fake mlx_lm.sample_utils with make_sampler
         fake_make_sampler = MagicMock(name="make_sampler")
         fake_sample_utils = types.SimpleNamespace(make_sampler=fake_make_sampler)
-        sys.modules["mlx_lm"] = types.SimpleNamespace(__version__="0.31.3")
+        sys.modules["mlx_lm"] = types.SimpleNamespace(__version__="0.32.2")
         sys.modules["mlx_lm.sample_utils"] = fake_sample_utils
 
         try:
@@ -2184,7 +2184,7 @@ class TestDefaultMlxDepsSamplerWiring:
             assert deps.clear_cache is fake_mx.clear_cache
             assert deps.runtime_versions is not None
             versions = deps.runtime_versions()
-            assert (versions["mlx"], versions["mlx_lm"]) == ("0.31.2", "0.31.3")
+            assert (versions["mlx"], versions["mlx_lm"]) == ("0.31.2", "0.32.2")
             assert isinstance(versions["mlx_lm_commit"], str)
         finally:
             # Cleanup sys.modules
@@ -2435,7 +2435,7 @@ class TestDefaultMlxDepsSamplerWiring:
 # ===========================================================================
 
 
-_PINNED_COMMIT = "ab1806e8f5d6aa035973af194a1b9198ab4754dc"
+_PINNED_COMMIT = "93e6d4a6447b3080861985947f0820e76fcb957d"
 
 
 class KVCache:
@@ -2467,7 +2467,7 @@ def _strict_prefix_deps(
 ) -> MLXDeps:
     effective_versions = versions or {
         "mlx": "0.31.2",
-        "mlx_lm": "0.31.3",
+        "mlx_lm": "0.32.2",
         "mlx_lm_commit": _PINNED_COMMIT,
     }
     return replace(
@@ -2550,7 +2550,7 @@ def test_strict_prefix_store_is_built_for_a_supported_hybrid_cache(writable_bund
     assert isinstance(store, StrictPrefixCheckpointStore)
     assert session.prefix_cache is None
     assert store.reply_marker_ids == (90, 91)
-    assert store.identity.mlx_lm_version == "0.31.3"
+    assert store.identity.mlx_lm_version == "0.32.2"
     assert store.identity.mlx_version == "0.31.2"
     assert store.identity.prefill_step_size == session.prefill_step_size
     assert store.identity.layer_types == ("ArraysCache", "ArraysCache", "ArraysCache", "KVCache")
@@ -2589,14 +2589,14 @@ def test_strict_prefix_settings_go_with_the_strict_prefix_mode() -> None:
             {"versions": {"mlx": "0.31.2", "mlx_lm": "0.32.0"}},
             "stream",
             {},
-            "mlx-lm 0.31.3",
+            "mlx-lm 0.32.2",
             "strict_prefix_runtime_unsupported",
         ),
         (
             {"runtime_versions_available": False},
             "stream",
             {},
-            "mlx-lm 0.31.3",
+            "mlx-lm 0.32.2",
             "strict_prefix_runtime_unsupported",
         ),
         (
@@ -2653,23 +2653,23 @@ def test_strict_prefix_load_is_refused_when_the_marker_does_not_tokenize(
 @pytest.mark.parametrize(
     ("versions", "generation_mode", "memory_budget_mode", "message"),
     [
-        ({"mlx_lm": "0.32.0"}, "stream", "observe", "mlx-lm 0.31.3"),
-        ({"mlx_lm": "0.31.3", "mlx_lm_commit": "0" * 40}, "stream", "observe", "ab1806e8"),
-        ({"mlx_lm": "0.31.3"}, "stream", "observe", "ab1806e8"),
+        ({"mlx_lm": "0.31.3"}, "stream", "observe", "mlx-lm 0.32.2"),
+        ({"mlx_lm": "0.32.2", "mlx_lm_commit": "0" * 40}, "stream", "observe", "93e6d4a6"),
+        ({"mlx_lm": "0.32.2"}, "stream", "observe", "93e6d4a6"),
         (
-            {"mlx_lm": "0.31.3", "mlx_lm_commit": _PINNED_COMMIT},
+            {"mlx_lm": "0.32.2", "mlx_lm_commit": _PINNED_COMMIT},
             "batch",
             "observe",
             "generation mode 'stream'",
         ),
         (
-            {"mlx_lm": "0.31.3", "mlx_lm_commit": _PINNED_COMMIT},
+            {"mlx_lm": "0.32.2", "mlx_lm_commit": _PINNED_COMMIT},
             "stream",
             "enforce",
             "memory-budget mode 'observe'",
         ),
         (
-            {"mlx_lm": "0.31.3", "mlx_lm_commit": _PINNED_COMMIT},
+            {"mlx_lm": "0.32.2", "mlx_lm_commit": _PINNED_COMMIT},
             "stream",
             "disabled",
             "memory-budget mode 'observe'",
